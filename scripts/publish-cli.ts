@@ -42,6 +42,19 @@ console.log(`version: ${version}`)
 console.log(`dist:    ${dist}`)
 console.log(`targets: ${Object.keys(binaries).join(", ")}`)
 
+// npm builds the package page from README.md and LICENSE inside each tarball, so every package ships them.
+// They come from the loophole-app checkout (root LICENSE is MIT); the platform packages built there may
+// still declare another license, so it is set here, right before publishing.
+const licenseText = (await Bun.file(path.join(app, "LICENSE")).text()).replace(/^\uFEFF/, "")
+const readmeFile = path.join(app, "README.md")
+if (!(await Bun.file(readmeFile).exists())) throw new Error(`Missing README: ${readmeFile}`)
+for (const name of Object.keys(binaries)) {
+  const dir = path.join(dist, name.replace("@loophole-ai/", ""))
+  const file = path.join(dir, "package.json")
+  await Bun.write(file, `${JSON.stringify({ ...(await Bun.file(file).json()), license: "MIT" }, null, 2)}\n`)
+  await Bun.write(path.join(dir, "LICENSE"), licenseText)
+}
+
 const launcherDir = path.join(dist, "cli")
 await $`mkdir -p ${path.join(launcherDir, "bin")}`.quiet()
 const postinstall = path.join(cliDir, "script", "postinstall.mjs")
@@ -58,6 +71,8 @@ await Bun.write(
     "",
   ].join("\n"),
 )
+await Bun.write(path.join(launcherDir, "README.md"), Bun.file(readmeFile))
+await Bun.write(path.join(launcherDir, "LICENSE"), licenseText)
 await Bun.write(
   path.join(launcherDir, "package.json"),
   JSON.stringify(
@@ -66,8 +81,8 @@ await Bun.write(
       bin: { "loophole-cli": "./bin/loophole-cli.exe", lhc: "./bin/loophole-cli.exe" },
       scripts: { postinstall: "node ./postinstall.mjs" },
       version,
-      license: "UNLICENSED",
-      repository: { type: "git", url: "git+https://github.com/loophole-ai/cli.git" },
+      license: "MIT",
+      repository: { type: "git", url: "git+https://github.com/loophole-ai/loophole-app.git" },
       homepage: "https://github.com/loophole-ai/cli",
       os: ["darwin", "linux", "win32"],
       cpu: ["arm64", "x64"],
