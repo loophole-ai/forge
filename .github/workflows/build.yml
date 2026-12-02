@@ -85,6 +85,16 @@ jobs:
         working-directory: app
         run: bun install
 
+      # The build embeds the Highlights of the v<version> section of CHANGELOG.md. The section must exist in
+      # loophole-app before this workflow runs. When publishing, a missing section or zero parsed highlights fails here,
+      # before anything is built or published.
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          set -euo pipefail
+          strict=""
+          if [ "$PUBLISH_NPM" = "true" ] || [ "$PUBLISH_RELEASE" = "true" ]; then strict="--strict"; fi
+          bun run "$GITHUB_WORKSPACE/builder/scripts/changelog-section.ts" --github-env --check $strict
+
       - name: Build all CLI targets
         working-directory: app/packages/cli
         env:

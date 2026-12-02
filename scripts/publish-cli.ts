@@ -53,6 +53,7 @@ for (const name of Object.keys(binaries)) {
   const file = path.join(dir, "package.json")
   await Bun.write(file, `${JSON.stringify({ ...(await Bun.file(file).json()), license: "MIT" }, null, 2)}\n`)
   await Bun.write(path.join(dir, "LICENSE"), licenseText)
+  await Bun.write(path.join(dir, "README.md"), Bun.file(readmeFile))
 }
 
 const launcherDir = path.join(dist, "cli")
