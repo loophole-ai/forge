@@ -27,7 +27,7 @@ is what the desktop updater depends on.
 
 ## CLI (`cli-builder`)
 
-Inputs: `version` (e.g. `1.0.8`), `ref` (default `main`), `publish_npm`,
+Inputs: `version` (e.g. `1.0.8`), `ref` (default `code`), `publish_npm`,
 `publish_release`, `publish_homebrew`.
 
 1. Builds all 12 targets on Linux (Bun cross-compiles macOS/Windows)
